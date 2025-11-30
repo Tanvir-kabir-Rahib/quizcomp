@@ -5,9 +5,14 @@ import { useEffect, useState } from "react"
 interface QuizTimerProps {
   onTimeUp?: () => void
   isRunning?: boolean
+  onTick?: (centis: number) => void   // 👈 new
 }
 
-export function QuizTimer({ onTimeUp, isRunning = true }: QuizTimerProps) {
+export function QuizTimer({
+  onTimeUp,
+  isRunning = true,
+  onTick,
+}: QuizTimerProps) {
   // time stored in centiseconds (1 centisecond = 10 ms)
   const [timeElapsed, setTimeElapsed] = useState(0)
 
@@ -16,11 +21,15 @@ export function QuizTimer({ onTimeUp, isRunning = true }: QuizTimerProps) {
 
     // 10 ms = 1 centisecond
     const interval = setInterval(() => {
-      setTimeElapsed((prev) => prev + 1)
+      setTimeElapsed((prev) => {
+        const next = prev + 1
+        if (onTick) onTick(next)      // 👈 report to parent
+        return next
+      })
     }, 10)
 
     return () => clearInterval(interval)
-  }, [isRunning])
+  }, [isRunning, onTick])
 
   useEffect(() => {
     if (!isRunning && onTimeUp) {

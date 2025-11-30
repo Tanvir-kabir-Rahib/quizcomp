@@ -10,13 +10,12 @@ import { useAuth } from "../contexts/authContext/auth";
 import Link from "next/link";
 
 export default function SignupPage() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
     const [createUserWithEmailAndPassword] = useCreateUserWithEmailAndPassword(auth);
     const [error, setError] = useState('');
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false)
     const { userLoggedIn, loading } = useAuth();
+    const [department, setDepartment] = useState('');
 
     const DEPARTMENTS = ["CSE", "EEE", "MPE", "CEE", "BTM", "TVE"]
 
@@ -30,9 +29,30 @@ export default function SignupPage() {
     }
     const handleSignup = async (e) => {
         e.preventDefault();
+  
         try {
-            const res = await createUserWithEmailAndPassword(email, password);
+            const res = await createUserWithEmailAndPassword(e.target.email.value, e.target.password.value);
             alert('Signup successful!');
+            fetch('http://localhost:8000/users', {  
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: e.target.name.value,
+                    email: e.target.email.value,
+                    department: e.target.department.value,
+                    userType: 'contestant',
+                    time: 0,
+                    score: 0,
+                }),
+            }).then(response => response.json())            
+                .then(data => {
+                    console.log('Success:', data);
+                })
+                .catch((error) => {
+                    console.error('Error:', error);
+                });
             router.push('/');
         } catch (err) {
             setError(err.message);

@@ -17,6 +17,9 @@ export function Navbar() {
           <span className="hidden sm:inline font-bold text-foreground">Quiz Challenge</span>
         </Link>
         {/* Logout Button */}
+        <Link href="/leaderboard" className="mr-4 font-medium text-primary hover:underline">
+          Leaderboard
+        </Link>
         <Button onClick={()=>signOut(auth)} variant="destructive" size="sm">
           Log Out
         </Button>
